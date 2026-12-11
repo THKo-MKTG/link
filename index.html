@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>이동 중...</title>
 </head>
-<body>
+<body style="margin:0; background:#ffffff;">
 <script>
   (function() {
-    // 1. 본인의 Google Apps Script 웹 앱 URL 입력
+    // 1. 반드시 끝이 /exec 로 끝나는 웹 앱 URL 입력
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzo81p0HCv80s7s_dP4QgatnuxR-jSp3r09uGmadofVeBDt0q4asbE8beB3--UoEBy9vw/exec";
 
-    // 2. URL에서 item과 dest 파라미터 추출
     const params = new URLSearchParams(window.location.search);
     const item = params.get("item") || "미지정_요소";
     const dest = params.get("dest");
@@ -21,17 +20,21 @@
       return;
     }
 
-    // 3. 백그라운드(no-cors)로 구글 시트에 클릭 로그 전송
     const logUrl = `${GAS_WEBAPP_URL}?item=${encodeURIComponent(item)}&dest=${encodeURIComponent(dest)}`;
-    fetch(logUrl, {
-      mode: "no-cors",
-      keepalive: true
-    }).catch(() => {});
 
-    // 4. 0.15초 뒤 목적지(다운로드 또는 웹사이트)로 즉시 이동
+    // 2. 페이지 이탈 시에도 전송이 취소되지 않는 sendBeacon 우선 사용 + fetch 보조
+    let sent = false;
+    if (navigator.sendBeacon) {
+      sent = navigator.sendBeacon(logUrl);
+    }
+    if (!sent) {
+      fetch(logUrl, { mode: "no-cors", keepalive: true }).catch(() => {});
+    }
+
+    // 3. Apps Script 서버가 요청을 수신할 최소 시간(0.4초) 확보 후 즉시 이동
     setTimeout(function() {
       window.location.replace(dest);
-    }, 150);
+    }, 400);
   })();
 </script>
 </body>
