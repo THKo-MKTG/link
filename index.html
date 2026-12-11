@@ -8,8 +8,8 @@
 <body style="margin:0; background:#ffffff;">
 <script>
   (function() {
-    // 1. 반드시 끝이 /exec 로 끝나는 웹 앱 URL 입력
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby6N4cirizI76Hxw-HG-XUNESEB5lJVuS3WuZHiSULXc1YjFb17E62c1vV8z5ZUYZeV/exec";
+    // ▼ 1단계에서 단독 테스트로 "OK" 확인한 최신 /exec 주소를 정확히 넣으세요
+    const GAS_WEBAPP_URL = "여기에_최신_APPS_SCRIPT_웹앱_URL_입력";
 
     const params = new URLSearchParams(window.location.search);
     const item = params.get("item") || "미지정_요소";
@@ -22,19 +22,17 @@
 
     const logUrl = `${GAS_WEBAPP_URL}?item=${encodeURIComponent(item)}&dest=${encodeURIComponent(dest)}`;
 
-    // 2. 페이지 이탈 시에도 전송이 취소되지 않는 sendBeacon 우선 사용 + fetch 보조
-    let sent = false;
-    if (navigator.sendBeacon) {
-      sent = navigator.sendBeacon(logUrl);
-    }
-    if (!sent) {
-      fetch(logUrl, { mode: "no-cors", keepalive: true }).catch(() => {});
-    }
+    // GET 방식으로 확실하게 앱스크립트(doGet) 호출
+    fetch(logUrl, {
+      method: "GET",
+      mode: "no-cors",
+      keepalive: true
+    }).catch(() => {});
 
-    // 3. Apps Script 서버가 요청을 수신할 최소 시간(0.4초) 확보 후 즉시 이동
+    // Apps Script 서버가 응답할 시간(0.5초) 확보 후 목적지 이동
     setTimeout(function() {
       window.location.replace(dest);
-    }, 400);
+    }, 500);
   })();
 </script>
 </body>
